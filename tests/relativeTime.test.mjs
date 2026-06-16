@@ -30,8 +30,24 @@ assert.ok(getSmartDateLabel("2028-02-29T12:00:00Z").includes("Feb 29, 2028"), "l
 const yearsAgo = new Date(now.getTime() - 1000 * 60 * 60 * 24 * 365 * 10);
 assert.ok(getSmartDateLabel(yearsAgo.toISOString()) !== "TBD", "decade ago date formatted properly");
 
-// Non-string arguments checking
-assert.equal(getRelativeTime(123456789), null, "number input returns null");
+// Numeric timestamps (ms since epoch) are valid input and must produce a relative string
+assert.equal(
+  getRelativeTime(future.getTime()),
+  "Starting soon",
+  "numeric future timestamp is starting soon"
+);
+assert.equal(
+  getRelativeTime(past.getTime()),
+  "Just ended",
+  "numeric past timestamp is just ended"
+);
+const nowResult = getRelativeTime(Date.now());
+assert.ok(
+  typeof nowResult === "string" && nowResult !== null,
+  "Date.now() returns a relative string instead of null"
+);
+assert.equal(getRelativeTime(NaN), "—", "NaN input returns fallback");
+
 assert.equal(getSmartDateLabel(undefined), "TBD", "undefined input returns TBD");
 
 console.log("relativeTime edge case tests passed ✓");
